@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# SkinSight local data and model outputs
+/.venv/
+/artifacts/
+/data/
+__pycache__/
+.pytest_cache/
+!/.env.example

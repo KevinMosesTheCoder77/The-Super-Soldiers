@@ -1,27 +1,28 @@
+import Link from "next/link";
 
 export default function Home() {
   return (
     <main className="min-h-screen bg-[#FAF9FF] text-[#25213A]">
 
       {/* Navigation bar */}
-      <nav className="flex items-center justify-between px-10 py-6 bg-white border-b border-purple-100">
+      <nav className="flex items-center justify-between flex-wrap gap-4 px-6 py-6 bg-white border-b border-purple-100">
         <h1 className="text-2xl font-bold tracking-tight">
           Skin<span className="text-purple-500">Sight</span>
         </h1>
 
-        <div className="flex items-center gap-8 text-sm font-medium">
+        <div className="flex items-center gap-4 sm:gap-8 text-sm font-medium">
           <a href="#about" className="hover:text-purple-500">
             About
           </a>
           <a href="#how-it-works" className="hover:text-purple-500">
             How It Works
           </a>
-          <a
-            href="#upload"
+          <Link
+            href="/analyze"
             className="rounded-full bg-purple-600 px-6 py-3 text-white hover:bg-purple-700 transition"
           >
             Get Started
-          </a>
+          </Link>
         </div>
       </nav>
 
@@ -45,12 +46,12 @@ export default function Home() {
         </p>
 
         <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-          <a
-            href="#upload"
+          <Link
+            href="/analyze"
             className="rounded-full bg-purple-600 px-8 py-4 font-semibold text-white shadow-lg shadow-purple-200 hover:bg-purple-700 transition"
           >
             Analyze an Image →
-          </a>
+          </Link>
 
           <a
             href="#how-it-works"
@@ -115,7 +116,7 @@ export default function Home() {
               <div className="text-3xl">📊</div>
               <h3 className="mt-5 text-xl font-semibold">3. Results</h3>
               <p className="mt-3 text-gray-500">
-                Explore the model's predicted classification.
+                Explore the model’s predicted classification.
               </p>
             </div>
 
@@ -123,7 +124,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Upload placeholder */}
+      {/* Analysis entry point */}
       <section id="upload" className="bg-white px-6 py-24">
         <div className="mx-auto max-w-3xl rounded-3xl border border-purple-100 bg-purple-50 p-12 text-center">
           <h2 className="text-3xl font-bold">
@@ -131,11 +132,11 @@ export default function Home() {
           </h2>
 
           <p className="mt-4 text-gray-500">
-            Our image upload feature is coming soon.
+            Explore how SkinSight ranks the seven lesion categories it was designed to study.
           </p>
 
           <p className="mt-6 text-sm text-purple-600">
-            Image classification will be available once our ML model is connected.
+            <Link href="/analyze" className="inline-block rounded-full bg-purple-700 px-6 py-3 font-semibold text-white hover:bg-purple-800">Open the analysis workspace</Link>
           </p>
         </div>
       </section>

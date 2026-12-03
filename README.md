@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# SkinSight
 
-## Getting Started
+SkinSight is an App Dev Club at the University of Maryland educational research project. The Next.js frontend previews images and presents scores. A separate FastAPI service validates images and runs a PyTorch model. The browser calls the service over HTTP. Training runs in Colab and publishes a model bundle that the service can load on CPU.
 
-First, run the development server:
+Training on HAM10000 and release of curated samples require approved dataset access. This checkout does not include trained weights, personal images, curated images, or measured performance.
+
+## Local setup
+
+Use Node.js 24 and Python 3.12. Open two terminals at the repository root.
+
+In the first terminal, create a Python environment and start the lightweight mock API.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements-api.txt
+SKINSIGHT_MODE=mock SKINSIGHT_ALLOW_UPLOADS=true python -m uvicorn backend.app.main:app --port 8000 --no-access-log
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+In the second terminal, install dependencies and start the frontend.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+npm ci
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000 NEXT_PUBLIC_ALLOW_UPLOADS=true npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open [localhost:3000](http://localhost:3000), select **Analyze an Image**, and choose a non-sensitive JPEG, PNG, or WebP. The API mock returns a fixed uniform fixture and the interface explicitly labels it simulated. Samples remain empty until you configure an approved manifest. The upload route and file chooser default to off unless their respective settings are enabled.
 
-## Learn More
+## Train and serve
 
-To learn more about Next.js, take a look at the following resources:
+Follow the [step-by-step Colab training guide](docs/training.md) for dataset access, setup, and bundle export.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Obtain HAM10000 metadata and JPEG files through an approved source. Open `ml/notebooks/train_ham10000.ipynb` in Colab, make the development checkout and data available, then select a GPU runtime.
+2. Run the notebook to freeze a lesion-grouped split, select a checkpoint on the validation set, and produce the held-out evaluation report. Confirm the reported GPU and compatible Torch and Torchvision builds. Save versioned artifacts outside the temporary notebook runtime.
+3. Copy the trusted inference files into `artifacts/<model-version>/`. For local inference, install `backend/requirements.txt` in the virtual environment, then start FastAPI with `SKINSIGHT_MODE=model` and `SKINSIGHT_MODEL_DIR` pointing to that folder. Keep uploads disabled for sample-only mode. Set the frontend API URL before building or starting Next.js. See [.env.example](.env.example).
+4. Check [API readiness](http://localhost:8000/api/v1/health) for the configured version. Real mode reports unavailable if it cannot load the configured bundle.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tests
 
-## Deploy on Vercel
+```bash
+npm run lint
+npm run build
+python -m pip install -r backend/requirements-test.txt
+python -m pytest backend/tests
+python -m unittest discover -s ml/tests
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Install the real inference requirements as well to run the model-parity test. That test uses temporary untrained weights and synthetic input solely to check that offline and API results match.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Demo and limitations
+
+See the [demo runbook](docs/demo.md), [API contract](docs/api.md), and [model card](docs/model-card.md). SkinSight explores a limited set of dermoscopic image classes and is for educational research only. Model scores must never guide diagnosis, triage, or treatment.
