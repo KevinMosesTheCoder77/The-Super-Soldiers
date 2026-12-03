@@ -1,191 +1,120 @@
-
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import ImageInput from "@/components/ImageInput";
+import PredictionResults from "@/components/PredictionResults";
+import SamplePicker from "@/components/SamplePicker";
+import { categories } from "@/lib/lesionCategories";
+import { getSamples, predict, sampleThumbnail } from "@/lib/prediction";
+
+const uploads = process.env.NEXT_PUBLIC_ALLOW_UPLOADS === "true";
 
 export default function AnalyzePage() {
-  const [image, setImage] = useState(null);
-  const [imageFile, setImageFile] = useState(null);
-  const [isDragging, setIsDragging] = useState(false);
+  const [selection, setSelection] = useState(null);
+  const [samples, setSamples] = useState([]);
+  const [sampleMessage, setSampleMessage] = useState("Loading dermoscopic samples…");
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const request = useRef(null);
+  const preview = useRef(null);
 
-  // Process an uploaded image
-  function handleFile(file) {
-    if (!file) return;
+  useEffect(() => {
+    let mounted = true;
+    getSamples().then(({ samples }) => {
+      if (!mounted) return;
+      setSamples(samples);
+      setSampleMessage(samples.length ? "" : "No dermoscopic samples are configured.");
+    }).catch((error) => {
+      if (mounted) setSampleMessage(error.message);
+    });
+    return () => {
+      mounted = false;
+      request.current?.abort();
+      if (preview.current) URL.revokeObjectURL(preview.current);
+    };
+  }, []);
 
-    const allowedTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    ];
-
-    if (!allowedTypes.includes(file.type)) {
-        alert("Please upload a JPG, PNG, or WEBP image.");
-        return;
-    }
-
-    const maxSize = 10 * 1024 * 1024; // 10 MB
-
-    if (file.size > maxSize) {
-        alert("Your image must be smaller than 10 MB.");
-        return;
-    }
-
-    const imageUrl = URL.createObjectURL(file);
-    setImageFile(file);
-    setImage(imageUrl);
-    }
-
-  // Handle selecting a file
-  function handleImageUpload(event) {
-    const file = event.target.files[0];
-    handleFile(file);
+  function choose(next) {
+    request.current?.abort();
+    request.current = null;
+    if (preview.current) URL.revokeObjectURL(preview.current);
+    preview.current = next?.file ? URL.createObjectURL(next.file) : null;
+    setSelection(next ? { ...next, url: preview.current || sampleThumbnail(next.sample.thumbnail_url) } : null);
+    setResult(null);
+    setError("");
+    setBusy(false);
   }
 
-  // Handle dragging an image over the upload box
-  function handleDragOver(event) {
-    event.preventDefault();
-    setIsDragging(true);
-  }
-
-  // Handle leaving the upload box
-  function handleDragLeave(event) {
-    event.preventDefault();
-    setIsDragging(false);
-  }
-
-  // Handle dropping an image
-  function handleDrop(event) {
-    event.preventDefault();
-    setIsDragging(false);
-
-    const file = event.dataTransfer.files[0];
-    handleFile(file);
+  async function analyze() {
+    if (!selection || request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setBusy(true);
+    setError("");
+    setResult(null);
+    try {
+      const response = await predict(selection, controller.signal);
+      if (request.current === controller) setResult(response);
+    } catch (error) {
+      if (request.current === controller) setError(error.message);
+    } finally {
+      if (request.current === controller) {
+        request.current = null;
+        setBusy(false);
+      }
+    }
   }
 
   return (
     <main className="min-h-screen bg-[#FAF9FF] text-[#25213A]">
-
-      {/* Navigation */}
-      <nav className="flex items-center justify-between bg-white border-b border-purple-100 px-10 py-6">
-        <a href="/" className="text-2xl font-bold">
-          Skin<span className="text-purple-500">Sight</span>
-        </a>
-
-        <a href="/" className="text-sm font-medium hover:text-purple-600">
-          ← Back to Home
-        </a>
+      <nav aria-label="Main" className="flex items-center justify-between border-b border-purple-100 bg-white px-6 py-5 sm:px-10">
+        <Link href="/" className="text-2xl font-bold">Skin<span className="text-purple-600">Sight</span></Link>
+        <Link href="/" className="text-sm font-medium hover:text-purple-700">← Back to Home</Link>
       </nav>
-
-      {/* Upload section */}
-      <section className="mx-auto max-w-3xl px-6 py-20 text-center">
-
-        <div className="mb-4 inline-block rounded-full bg-purple-100 px-5 py-2 text-sm text-purple-700">
-          AI-Powered Image Classification
+      <section className="border-b border-purple-100 bg-gradient-to-br from-white to-purple-100">
+        <div className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
+          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Analyze an image</h1>
+          <p className="mt-4 max-w-xl leading-7 text-slate-700">Explore how the model ranks seven categories of skin lesions using dermoscopic images.</p>
         </div>
-
-        <h1 className="text-4xl font-bold tracking-tight">
-          Upload Your Image
-        </h1>
-
-        <p className="mt-4 text-gray-500">
-          Select an image to explore our skin lesion classification model.
-        </p>
-
-        {/* Upload box */}
-        <div
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-          className={`mt-12 rounded-3xl border-2 border-dashed p-12 transition ${
-            isDragging
-              ? "border-purple-600 bg-purple-100"
-              : "border-purple-300 bg-white"
-          }`}
-        >
-
-          {!image ? (
-            <>
-              <div className="text-5xl">📁</div>
-
-              <h2 className="mt-6 text-xl font-semibold">
-                {isDragging
-                  ? "Drop your image here!"
-                  : "Drag and drop your image here"}
-              </h2>
-
-              <p className="mt-3 text-sm text-gray-400">
-                Or browse files from your computer
-              </p>
-
-              <label className="mt-8 inline-block cursor-pointer rounded-full bg-purple-600 px-8 py-4 font-semibold text-white hover:bg-purple-700 transition">
-                Choose Image
-
-                <input
-                  type="file"
-                  accept="image/png, image/jpeg, image/webp"
-                  onChange={handleImageUpload}
-                  className="hidden"
-                />
-              </label>
-
-              <p className="mt-5 text-xs text-gray-400">
-                PNG, JPG, or WEBP
-              </p>
-            </>
-          ) : (
-            <>
-              <h2 className="mb-5 text-xl font-semibold">
-                Image Preview
-              </h2>
-
-              <img
-                src={image}
-                alt="Uploaded image preview"
-                className="mx-auto max-h-80 rounded-2xl object-contain"
-              />
-
-              <div className="mt-5">
-                <p className="font-semibold text-gray-800">
-                    {imageFile.name}
-                </p>
-
-                <p className="mt-1 text-sm text-gray-400">
-                    {(imageFile.size / (1024 * 1024)).toFixed(2)} MB
-                </p>
-
-                <p className="mt-2 text-sm text-green-600">
-                    ✓ Image uploaded successfully
-                </p>
-            </div>
-
-              <button
-                onClick={() => {
-                    setImage(null);
-                    setImageFile(null);
-                }}
-                className="mt-6 rounded-full border border-purple-200 px-6 py-3 text-purple-700 hover:bg-purple-50"
-              >
-                Remove Image
-              </button>
-
-              <button
-                onClick={() => {
-                    alert("Our machine learning model is not connected yet!");
-                }}
-                className="mt-4 block mx-auto rounded-full bg-purple-600 px-8 py-4 font-semibold text-white hover:bg-purple-700 transition"
-               >
-                Analyze Image →
-              </button>
-            </>
-          )}
-
-        </div>
-
-        <p className="mt-8 text-sm text-gray-400">
-          Educational research project only. Not a medical diagnostic tool.
-        </p>
-
       </section>
+      <div className="mx-auto grid max-w-6xl gap-8 px-6 py-10 lg:grid-cols-2">
+        <section className="space-y-6">
+          {sampleMessage && <p role="status" className="text-sm text-slate-600">{sampleMessage}</p>}
+          <SamplePicker samples={samples} active={selection?.sample?.id} onSelect={(sample) => choose({ sample })} />
+          {uploads && <ImageInput onSelect={(file) => choose({ file })} onError={setError} />}
+          {selection && (
+            <div className="space-y-4 rounded-3xl border border-purple-100 bg-white p-5 shadow-sm sm:p-6">
+              <h2 className="font-semibold">Image preview</h2>
+              {/* eslint-disable-next-line @next/next/no-img-element -- Local blob or API-served sample URL */}
+              <img src={selection.url} alt="Selected image preview" className="max-h-80 w-full rounded-xl bg-purple-50 object-contain" />
+              <p className="break-all text-sm font-medium">{selection.file?.name || selection.sample?.name}</p>
+              {selection.sample?.attribution && <p className="text-xs text-slate-600">{selection.sample.attribution}</p>}
+              <div className="flex flex-wrap gap-3">
+                <button type="button" onClick={analyze} disabled={busy} className="rounded-full bg-purple-700 px-5 py-3 font-semibold text-white hover:bg-purple-800 disabled:opacity-70">Analyze image</button>
+                <button type="button" onClick={() => choose(null)} className="rounded-full border border-purple-200 px-5 py-3 font-medium text-purple-800 hover:bg-purple-50">Remove image</button>
+              </div>
+            </div>
+          )}
+          {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-900">{error}</p>}
+          <p className="text-sm leading-6 text-slate-600">For educational research only. Do not use SkinSight to diagnose or rule out a condition. Ask a qualified clinician about personal health concerns.</p>
+        </section>
+        <div className="space-y-5">
+          <div role="status" aria-live="polite">
+            {busy && <div className="flex items-center gap-3 rounded-3xl border border-purple-100 bg-white p-6"><span aria-hidden="true" className="size-5 rounded-full border-2 border-purple-200 border-t-purple-700 motion-safe:animate-spin" />Analyzing image…</div>}
+          </div>
+          {result && <PredictionResults result={result} sample={selection?.sample} />}
+          <details className="rounded-3xl border border-purple-100 bg-white p-6">
+            <summary className="cursor-pointer font-semibold">Explore the seven supported categories</summary>
+            <dl className="mt-4 space-y-4 text-sm">
+              {Object.entries(categories).map(([id, [name, description]]) => (
+                <div key={id}><dt className="font-semibold">{name}</dt><dd className="mt-1 leading-6 text-slate-600">{description}</dd></div>
+              ))}
+            </dl>
+          </details>
+        </div>
+      </div>
     </main>
   );
 }

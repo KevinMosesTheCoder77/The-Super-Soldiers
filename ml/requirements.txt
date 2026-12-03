@@ -1,0 +1,5 @@
+# Colab needs CUDA-compatible PyTorch and Torchvision builds.
+torch==2.10.0
+torchvision==0.25.0
+Pillow==12.2.0
+scikit-learn==1.8.0
