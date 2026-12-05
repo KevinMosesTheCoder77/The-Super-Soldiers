@@ -9,6 +9,7 @@ def classification_metrics(labels, predictions, classes):
     return {
         "accuracy": float(accuracy_score(labels, predictions)),
         "macro_f1": float(f1.mean()),
+        "weighted_f1": float((f1 * support).sum() / support.sum()),
         "class_order": list(classes),
         "per_class": {
             name: {

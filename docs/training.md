@@ -19,3 +19,24 @@
 2. Freeze the model before running the evaluation cell. Inspect `evaluation.json` for accuracy, macro F1, per-class precision and recall, support, and the confusion matrix. Matrix rows represent actual labels and columns represent predictions, using the report's class order. The majority-class baseline uses only training labels to choose its predicted class.
 3. Run the export cell. Download the resulting ZIP from `MyDrive/SkinSight/artifacts` and unpack it into the local repository's `artifacts/` folder. Keep the version folder and its files together. The ZIP includes the weights, preprocessing, class order, manifest, split, and evaluation report. It contains no images.
 4. Point `SKINSIGHT_MODEL_DIR` at that version folder, set `SKINSIGHT_MODE=model`, and restart FastAPI. Check that `/api/v1/health` reports the expected version. Keep personal uploads disabled on the public demo and configure approved samples separately using the [demo runbook](demo.md).
+
+## Follow the training run
+
+The training cell prints the device, the current epoch and total epochs, and progress every 25 batches plus the first and last batch. An epoch is one pass through the training set. A batch is a small group of images processed together.
+
+- **Weighted batch loss** is the error the optimizer uses to update the model. The training objective gives more weight to mistakes on rare categories.
+- **Training and validation loss** at the end of each epoch use the same unweighted measurement so the values are comparable. Lower values indicate the model assigned more weight to the correct labels.
+- **Accuracy** is the fraction of images assigned the correct category. **Macro F1** gives each category an equal say in the reported score, even when some categories have many fewer examples. The evaluation report also includes **weighted F1**, which weights each category by its test image count.
+- The training numbers are collected while the model learns from each batch. Validation uses the model at the end of the epoch on separate, unaugmented images. Validation macro F1 determines which weights to export.
+
+The notebook writes `training-history.json` beside the model, and the plot cell saves `training-curves.png`. For a local run, use `python -m ml.plot_history artifacts/<model-version>` to create the same chart. On a local run you can also add `-u` to the Python command and pipe output through `tee artifacts/training.log` to see it live and keep a copy. The training command accepts `--device cuda`, `--device mps` for Apple Metal, or `--device cpu`. Its default preference is CUDA, then MPS, then CPU. For local training, use a data folder whose files are stored on disk. If macOS keeps the dataset in iCloud Drive and the batch log pauses while it fetches JPEGs, mark only the dataset folder **Keep Downloaded** in Finder. [Apple guide to local iCloud files](https://support.apple.com/guide/mac-help/mchl1a02d711/mac).
+
+On macOS, the first local attempt stopped when a JPEG in the synced workspace became unreadable. For the successful rerun, a separate image copy was prepared outside the synced workspace, missing JPEGs were recovered from the original archives, and the whole copy was audited again. Keep the same verified image directory for training and evaluation. Look for saved checkpoint messages in the live log before resuming an interrupted run.
+
+After exporting a real bundle, run the opt-in integration test from the repository root. It compares the API against offline inference on one held-out image from each category, then checks that the score vectors vary across images.
+
+```bash
+SKINSIGHT_TEST_BUNDLE=artifacts/ham10000-b0-v1 \
+SKINSIGHT_TEST_IMAGES=data/HAM10000 \
+python -m pytest -q backend/tests/test_trained_bundle.py
+```

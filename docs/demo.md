@@ -7,3 +7,14 @@ Build the API container from the root with `docker build -f backend/Dockerfile -
 Before sharing the link, verify that the artifact checksum and model version match the evaluation report, smoke-test the sample workflow, check the layout with keyboard and mobile input, and test failures. Confirm actual hosting limits and timeouts, enforce public access and rate controls on the hosting side, and review provider logging. Keep a local copy of the artifact and sample set for the event. Do not claim that the project has been clinically validated.
 
 The API does not persist uploaded images. Multipart parsing may spool temporary files that are closed after each request. Keep body capture and request-file logging disabled at the host. Keep uploaded images out of analytics and backups.
+
+## Hosted setup
+
+A small Node service for Next.js and a separate single-worker CPU container for FastAPI keep training off the web servers. Render can host both service types. Size the API service using measured memory and peak request latency from a release-candidate container, and check the current plan terms before provisioning. The local sample-only demo remains available as a rehearsal and event fallback.
+
+1. In a team-authorized hosting account, allow access to the repository or private image registry. Build the backend with the existing Dockerfile. Supply only the reviewed bundle and sample directory as runtime files. An authorized private artifact store or registry can distribute those files. Keep the dataset and training checkpoints outside the service image.
+2. Configure the backend to run in model mode with uploads disabled, set the model and sample directory paths, and use `/api/v1/health` as the readiness check.
+3. Configure the frontend build with the API's HTTPS URL and `NEXT_PUBLIC_ALLOW_UPLOADS=false`. Set the backend's `SKINSIGHT_ALLOWED_ORIGINS` to the actual frontend HTTPS origin, without a trailing slash.
+4. Verify the model version, run an approved sample end to end, and check the public service's access controls, rate limits and logging before sharing it.
+
+[Render web services](https://render.com/docs/web-services) · [Render compute plans](https://render.com/docs/compute-plans)
