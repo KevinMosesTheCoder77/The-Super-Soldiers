@@ -130,13 +130,13 @@ export default function HomePage() {
           <div className="ss-intro">
             <div className="ss-eyebrow">Lesion guide</div>
             <h2 className="ss-h2">The 7 types SkinSight knows</h2>
-            <p className="ss-body">Educational information, not medical advice.</p>
+            <p className="ss-body">Educational information, not medical advice. Example photos: [image source].</p>
           </div>
           <div className="ss-row" style={{ gap: 20 }}>
             {LESIONS.map((lesion) => (<article key={lesion.code} className="ss-card ss-stack" style={{ flex: "1 1 250px", padding: 22 }}>
                 {lesion.image ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={lesion.image} alt={`Example of ${lesion.name} from HAM10000`} style={{ width: "100%", height: 130, objectFit: "cover", borderRadius: 10 }}/>) : (<div className="ss-img-placeholder"><ImageIcon />HAM10000 example image</div>)}
+            <img src={lesion.image} alt={`Example of ${lesion.name}`} style={{ width: "100%", height: 160, objectFit: "cover", borderRadius: 10 }}/>) : (<div className="ss-img-placeholder"><ImageIcon />HAM10000 example image</div>)}
                 <div className="ss-row" style={{ justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                   <h3 style={{ fontSize: 19 }}>{lesion.name}</h3>
                   <span className="ss-tag">{lesion.code}</span>
