@@ -1,0 +1,21 @@
+{
+  "architecture": "efficientnet_b0",
+  "version": "padufes20-from-ham10000-v1",
+  "torch_version": "2.10.0+cu130",
+  "torchvision_version": "0.25.0+cu130",
+  "training_revision": "1ffed0388543789eb1c2594a5f3d17c6a64d96db-dirty",
+  "training_seed": 42,
+  "split_seed": 42,
+  "split_file": "split.csv",
+  "validation_macro_f1": 0.7284926722982772,
+  "initialization": {
+    "version": "ham10000-shared5-b0-v1",
+    "weights_sha256": "4f7170ff9d720219b464b251704c31f6ff23d993330190c98baaeaf8fdb1dd10"
+  },
+  "sha256": {
+    "weights.pt": "33d72c2e71cf64154d949e5a6079abc658b2cf849a0fc2c01276843eecc06df0",
+    "classes.json": "c6a9ca466f56a1b4943b4d1fa01c244f1991e25da3e7e73a7166ed0f70b7bd82",
+    "preprocessing.json": "39de4d51d8d823e9192b13c576bd1b517bfc9aa2af0405631e363c7504e7a3fa",
+    "split.csv": "2928230c8fa440ff372ae73597e8e85aa92a612032c3cff97aa40541d83fef39"
+  }
+}

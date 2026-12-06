@@ -12,10 +12,11 @@ import torchvision
 from torch.utils.data import DataLoader
 
 from .data import index_images, LesionImages
+from .labels import CLASSES
 from .metrics import classification_metrics
 from .model import make_model
 from .preprocess import CONFIG, image_transform
-from .split import CLASSES, read_split
+from .split import read_split
 
 
 def predict_batches(model, loader, device):
@@ -26,6 +27,28 @@ def predict_batches(model, loader, device):
             actual.extend(labels.tolist())
             predicted.extend(model(images.to(device)).argmax(dim=1).cpu().tolist())
     return actual, predicted
+
+
+def load_initialization(bundle):
+    manifest = json.loads((bundle / "manifest.json").read_text())
+    if manifest.get("architecture") != "efficientnet_b0" or not manifest.get("version"):
+        raise ValueError(f"Invalid initialization model manifest in {bundle}")
+    for name in ("classes.json", "preprocessing.json", "weights.pt"):
+        digest = hashlib.sha256((bundle / name).read_bytes()).hexdigest()
+        if digest != manifest.get("sha256", {}).get(name):
+            raise ValueError(f"Initialization model checksum failed for {name} in {bundle}")
+
+    classes = json.loads((bundle / "classes.json").read_text())
+    if classes != list(CLASSES):
+        raise ValueError(f"Initialization model must use the shared five-class order: {bundle}")
+    preprocessing = json.loads((bundle / "preprocessing.json").read_text())
+    if preprocessing != CONFIG:
+        raise ValueError(f"Initialization model uses incompatible preprocessing: {bundle}")
+    weights = torch.load(bundle / "weights.pt", map_location="cpu", weights_only=True)
+    return weights, {
+        "version": manifest["version"],
+        "weights_sha256": manifest["sha256"]["weights.pt"],
+    }
 
 
 def export_bundle(directory, model, version, args, best):
@@ -47,6 +70,7 @@ def export_bundle(directory, model, version, args, best):
         "split_seed": args.split_seed,
         "split_file": "split.csv",
         "validation_macro_f1": best,
+        "initialization": args.initialization,
         "sha256": {
             name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
             for name in ("weights.pt", "classes.json", "preprocessing.json", "split.csv")
@@ -55,7 +79,7 @@ def export_bundle(directory, model, version, args, best):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Train EfficientNet-B0 on HAM10000.")
+    parser = argparse.ArgumentParser(description="Train EfficientNet-B0 on a shared-class skin lesion split.")
     parser.add_argument("--images", type=Path, required=True)
     parser.add_argument("--split", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
@@ -66,12 +90,21 @@ def main():
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--head-epochs", type=int, default=2)
     parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--initialize-from", type=Path)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-zA-Z0-9._-]{1,80}", args.version) or args.version in {".", ".."}:
         parser.error("Use a simple model version")
     if not 1 <= args.head_epochs <= args.epochs or args.batch_size < 1:
         parser.error("Invalid epoch or batch size configuration")
+    directory = args.output / args.version
+    if args.resume:
+        if not (directory / "training-checkpoint.pt").is_file():
+            parser.error(f"No resumable checkpoint found in {directory}")
+    elif directory.exists():
+        parser.error(f"Output already exists: {directory}; choose a new version to preserve it")
+    if args.initialize_from and directory.resolve() == args.initialize_from.resolve():
+        parser.error("Choose an output version different from the initialization bundle")
 
     seed(args.seed)
     torch.manual_seed(args.seed)
@@ -86,19 +119,26 @@ def main():
     counts = Counter(row["dx"] for row in train_rows)
     weights = torch.tensor([len(train_rows) / (len(CLASSES) * counts[label]) for label in CLASSES], device=device)
     criterion = torch.nn.CrossEntropyLoss(weight=weights)
-    model = make_model(len(CLASSES), pretrained=not args.resume).to(device)
+    initial_weights, args.initialization = (
+        load_initialization(args.initialize_from) if args.initialize_from else (None, None)
+    )
+    model = make_model(
+        len(CLASSES), pretrained=not args.resume and initial_weights is None
+    ).to(device)
+    if initial_weights is not None:
+        model.load_state_dict(initial_weights)
     optimizer = torch.optim.AdamW([
         {"params": model.features.parameters(), "lr": 1e-4},
         {"params": model.classifier.parameters(), "lr": 1e-3},
     ])
 
-    directory = args.output / args.version
     directory.mkdir(parents=True, exist_ok=args.resume)
     checkpoint = directory / "training-checkpoint.pt"
     signature = {
         "split_sha256": hashlib.sha256(args.split.read_bytes()).hexdigest(),
         "seed": args.seed, "batch_size": args.batch_size,
         "head_epochs": args.head_epochs, "revision": args.revision,
+        "initialization": args.initialization,
     }
     best, start = -1.0, 0
     if args.resume:

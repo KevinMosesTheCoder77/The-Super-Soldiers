@@ -30,10 +30,12 @@ Open [localhost:3000](http://localhost:3000), select **Analyze an Image**, and c
 
 Follow the [step-by-step Colab training guide](docs/training.md) for dataset access, setup, and bundle export.
 
-1. Obtain HAM10000 metadata and JPEG files through an approved source. Open `ml/notebooks/train_ham10000.ipynb` in Colab, make the development checkout and data available, then select a GPU runtime.
-2. Run the notebook to freeze a lesion-grouped split, select a checkpoint on the validation set, and produce the held-out evaluation report. Confirm the reported GPU and compatible Torch and Torchvision builds. Save versioned artifacts outside the temporary notebook runtime.
-3. Copy the trusted inference files into `artifacts/<model-version>/`. For local inference, install `backend/requirements.txt` in the virtual environment, then start FastAPI with `SKINSIGHT_MODE=model` and `SKINSIGHT_MODEL_DIR` pointing to that folder. Keep uploads disabled for sample-only mode. Set the frontend API URL before building or starting Next.js. See [.env.example](.env.example).
-4. Check [API readiness](http://localhost:8000/api/v1/health) for the configured version. Real mode reports unavailable if it cannot load the configured bundle.
+1. Obtain the datasets through approved sources and place their metadata/images under the paths configured at the top of each notebook: [HAM10000](ml/notebooks/train_ham10000.ipynb), [BCN20000](ml/notebooks/train_bcn20000.ipynb), and [PAD-UFES-20](ml/notebooks/train_pad_ufes20.ipynb).
+2. Run these notebooks independently to create their lesion- or patient-grouped splits, train each base model, and produce held-out evaluation reports. All use the five shared classes documented in [training.md](docs/training.md). Confirm the reported GPU and compatible Torch and Torchvision builds. Save versioned artifacts outside the temporary notebook runtime.
+3. Optionally run the [HAM-to-PAD](ml/notebooks/finetune_pad_from_ham10000.ipynb), [BCN-to-PAD](ml/notebooks/finetune_pad_from_bcn20000.ipynb), and [BCN-to-PAD with 8 frozen epochs](ml/notebooks/finetune_pad_from_bcn20000_frozen8.ipynb) fine-tuning notebooks after creating the source bundles. Each writes a new bundle without overwriting its source model or other runs.
+4. Once all six bundles exist, run [compare_models.ipynb](ml/notebooks/compare_models.ipynb) for the six-model-by-three-dataset results.
+5. These five-class cross-dataset bundles are not compatible with the current FastAPI service, which still expects the original seven HAM10000 classes. Do not configure one as the website's live model until the API and frontend class contracts are updated.
+6. For a compatible model bundle, check [API readiness](http://localhost:8000/api/v1/health) for the configured version. Real mode reports unavailable if it cannot load the configured bundle.
 
 ## Tests
 
