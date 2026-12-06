@@ -9,7 +9,7 @@ export const UPLOADS_ENABLED = process.env.NEXT_PUBLIC_ALLOW_UPLOADS === "true";
  * Below this top score, the page shows "No reliable classification" instead of a result.
  * TODO: replace 0.5 with the cutoff your team picks on the VALIDATION set, and write down how you chose it.
  */
-export const UNCERTAINTY_THRESHOLD = 0.5;
+export const UNCERTAINTY_THRESHOLD = 0.85;
 
 async function request(path, options) {
   if (!API_BASE) {
