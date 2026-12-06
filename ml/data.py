@@ -7,7 +7,9 @@ from .split import CLASSES
 
 def index_images(root):
     paths = {}
-    for path in root.rglob("*.jpg"):
+    for path in root.rglob("*"):
+        if not path.is_file() or path.suffix.casefold() not in {".jpg", ".jpeg", ".png", ".webp"}:
+            continue
         if path.stem in paths:
             raise ValueError(f"Duplicate image ID on disk: {path.stem}")
         paths[path.stem] = path

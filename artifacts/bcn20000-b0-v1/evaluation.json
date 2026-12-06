@@ -1,0 +1,166 @@
+{
+  "model_version": "bcn20000-b0-v1",
+  "weights_sha256": "c5ce5c98e6d46d0edffd37c7bd0667e107a36bc367903a58f2e5f97ade6cdddb",
+  "test_images": 3193,
+  "model": {
+    "accuracy": 0.6683369871594113,
+    "macro_f1": 0.6049020528719399,
+    "class_order": [
+      "melanoma",
+      "nevus",
+      "basal_cell_carcinoma",
+      "actinic_keratosis_intraepidermal_carcinoma",
+      "benign_keratosis_like"
+    ],
+    "per_class": {
+      "melanoma": {
+        "precision": 0.6968796433878157,
+        "recall": 0.5855181023720349,
+        "f1": 0.6363636363636364,
+        "support": 801
+      },
+      "nevus": {
+        "precision": 0.7547683923705722,
+        "recall": 0.7360496014171833,
+        "f1": 0.7452914798206278,
+        "support": 1129
+      },
+      "basal_cell_carcinoma": {
+        "precision": 0.7228464419475655,
+        "recall": 0.7866847826086957,
+        "f1": 0.7534157449577098,
+        "support": 736
+      },
+      "actinic_keratosis_intraepidermal_carcinoma": {
+        "precision": 0.38408304498269896,
+        "recall": 0.511520737327189,
+        "f1": 0.43873517786561267,
+        "support": 217
+      },
+      "benign_keratosis_like": {
+        "precision": 0.4376899696048632,
+        "recall": 0.4645161290322581,
+        "f1": 0.4507042253521127,
+        "support": 310
+      }
+    },
+    "confusion_matrix": [
+      [
+        469,
+        178,
+        50,
+        28,
+        76
+      ],
+      [
+        133,
+        831,
+        70,
+        39,
+        56
+      ],
+      [
+        25,
+        43,
+        579,
+        67,
+        22
+      ],
+      [
+        9,
+        11,
+        55,
+        111,
+        31
+      ],
+      [
+        37,
+        38,
+        47,
+        44,
+        144
+      ]
+    ]
+  },
+  "majority_class": "nevus",
+  "baseline": {
+    "accuracy": 0.35358596930786096,
+    "macro_f1": 0.10448866265617769,
+    "class_order": [
+      "melanoma",
+      "nevus",
+      "basal_cell_carcinoma",
+      "actinic_keratosis_intraepidermal_carcinoma",
+      "benign_keratosis_like"
+    ],
+    "per_class": {
+      "melanoma": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 801
+      },
+      "nevus": {
+        "precision": 0.35358596930786096,
+        "recall": 1.0,
+        "f1": 0.5224433132808884,
+        "support": 1129
+      },
+      "basal_cell_carcinoma": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 736
+      },
+      "actinic_keratosis_intraepidermal_carcinoma": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 217
+      },
+      "benign_keratosis_like": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 310
+      }
+    },
+    "confusion_matrix": [
+      [
+        0,
+        801,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1129,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        736,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        217,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        310,
+        0,
+        0,
+        0
+      ]
+    ]
+  }
+}

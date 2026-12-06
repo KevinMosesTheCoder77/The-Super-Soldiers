@@ -1,0 +1,17 @@
+{
+  "architecture": "efficientnet_b0",
+  "version": "bcn20000-b0-v1",
+  "torch_version": "2.10.0+cu130",
+  "torchvision_version": "0.25.0+cu130",
+  "training_revision": "1ffed0388543789eb1c2594a5f3d17c6a64d96db-dirty",
+  "training_seed": 42,
+  "split_seed": 42,
+  "split_file": "split.csv",
+  "validation_macro_f1": 0.5887448255574258,
+  "sha256": {
+    "weights.pt": "c5ce5c98e6d46d0edffd37c7bd0667e107a36bc367903a58f2e5f97ade6cdddb",
+    "classes.json": "c6a9ca466f56a1b4943b4d1fa01c244f1991e25da3e7e73a7166ed0f70b7bd82",
+    "preprocessing.json": "39de4d51d8d823e9192b13c576bd1b517bfc9aa2af0405631e363c7504e7a3fa",
+    "split.csv": "74026d3f2ee9aa894b959180a9ebe8cdc53c176942238b93831551b8a38e2a9b"
+  }
+}

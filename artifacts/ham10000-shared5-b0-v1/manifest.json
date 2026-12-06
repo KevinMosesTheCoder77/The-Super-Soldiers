@@ -1,0 +1,17 @@
+{
+  "architecture": "efficientnet_b0",
+  "version": "ham10000-shared5-b0-v1",
+  "torch_version": "2.10.0+cu130",
+  "torchvision_version": "0.25.0+cu130",
+  "training_revision": "local-2026-12-05",
+  "training_seed": 42,
+  "split_seed": 42,
+  "split_file": "split.csv",
+  "validation_macro_f1": 0.7219446687797716,
+  "sha256": {
+    "weights.pt": "4f7170ff9d720219b464b251704c31f6ff23d993330190c98baaeaf8fdb1dd10",
+    "classes.json": "c6a9ca466f56a1b4943b4d1fa01c244f1991e25da3e7e73a7166ed0f70b7bd82",
+    "preprocessing.json": "39de4d51d8d823e9192b13c576bd1b517bfc9aa2af0405631e363c7504e7a3fa",
+    "split.csv": "50d20c63a3f39d73f99492c65eb0551b1ef6464803278c413857c8dacbb3336b"
+  }
+}
