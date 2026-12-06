@@ -142,20 +142,18 @@ export default function HomePage() {
             <h2 className="ss-h2">The 5 types SkinSight knows</h2>
             <p className="ss-body">Educational information, not medical advice. Example photos: [image source].</p>
           </div>
-          <div className="ss-row" style={{ gap: 20 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 16 }}>
             {LESIONS.map((lesion) => (
-              <article key={lesion.code} className="ss-card ss-stack" style={{ flex: "1 1 250px", padding: 22 }}>
+              <article key={lesion.code} className="ss-card ss-stack" style={{ padding: 18, gap: 10 }}>
                 {lesion.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={lesion.image} alt={`Example of ${lesion.name}`} style={{ width: "100%", height: 160, objectFit: "cover", borderRadius: 10 }} />
+                  <img src={lesion.image} alt={`Example of ${lesion.name}`} style={{ width: "100%", height: 140, objectFit: "cover", borderRadius: 10 }} />
                 ) : (
                   <div className="ss-img-placeholder"><ImageIcon />Example image</div>
                 )}
-                <div className="ss-row" style={{ justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                  <h3 style={{ fontSize: 19 }}>{lesion.name}</h3>
-                  <span className="ss-tag">{lesion.code}</span>
-                </div>
-                <p className="ss-body" style={{ fontSize: 15 }}>{lesion.description}</p>
+                <span className="ss-tag" style={{ alignSelf: "flex-start" }}>{lesion.code}</span>
+                <h3 style={{ fontSize: 18, lineHeight: 1.25 }}>{lesion.name}</h3>
+                <p className="ss-body" style={{ fontSize: 14.5 }}>{lesion.description}</p>
               </article>
             ))}
           </div>
