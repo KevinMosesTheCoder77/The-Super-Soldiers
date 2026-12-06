@@ -87,9 +87,10 @@ export default function AnalyzeClient() {
     clearResults();
   }
 
-  function reset() {
+  // Clears the image and result, keeps the checkbox ticked, and opens the file picker if uploads are on.
+  function analyzeAnother() {
     removeImage();
-    setAcknowledged(false);
+    if (UPLOADS_ENABLED) fileInput.current?.click();
   }
 
   async function run(skipSkinCheck = false) {
@@ -182,18 +183,21 @@ export default function AnalyzeClient() {
                 {selected.name}
                 {selected.attribution ? ` · ${selected.attribution}` : ""}
               </span>
+              {phase !== "done" && (
               <div className="ss-row" style={{ gap: 8 }}>
                 {UPLOADS_ENABLED && (
                   <button type="button" className="ss-btn ss-btn-outline" onClick={() => fileInput.current?.click()}>Replace</button>
                 )}
                 <button type="button" className="ss-btn ss-btn-outline" onClick={removeImage}>Remove</button>
               </div>
+              )}
             </div>
           </div>
         )}
 
         {error && <div role="alert" className="ss-warn">{error}</div>}
 
+        {(samples.length > 0 || !UPLOADS_ENABLED) && (
         <div className="ss-stack" style={{ gap: 10 }}>
           <span style={{ fontSize: 14, fontWeight: 600 }}>{UPLOADS_ENABLED ? "Or try a research sample" : "Research samples"}</span>
           {samplesStatus === "loading" && <span className="ss-small">Loading samples…</span>}
@@ -219,6 +223,7 @@ export default function AnalyzeClient() {
             </div>
           )}
         </div>
+        )}
 
         <div className="ss-note" style={{ fontSize: 14 }}>
           Our model was trained on dermatoscope images and then fine-tuned on smartphone photos. For the best results, get
@@ -322,9 +327,11 @@ export default function AnalyzeClient() {
 
             {confident && topInfo && (
               <div className="ss-stack" style={{ border: "1px solid #DCE4E3", borderRadius: 14, padding: 18, gap: 8 }}>
-                <span style={{ fontSize: 15, fontWeight: 600 }}>About {topInfo.name}</span>
+                <span style={{ fontSize: 15, fontWeight: 600 }}>About {topInfo.name.toLowerCase()}</span>
                 <span className="ss-body" style={{ fontSize: 15 }}>{topInfo.description}</span>
-                <Link href="/#guide" style={{ fontSize: 14, fontWeight: 600 }}>Read more in the lesion guide →</Link>
+                <span style={{ fontSize: 14, fontWeight: 600, paddingTop: 4 }}>What it often looks like</span>
+                <span className="ss-body" style={{ fontSize: 15 }}>{topInfo.details}</span>
+                <span className="ss-small" style={{ fontSize: 12 }}>General information, not advice about your photo.</span>
               </div>
             )}
 
@@ -334,7 +341,7 @@ export default function AnalyzeClient() {
             </div>
 
             <div className="ss-row" style={{ gap: 10 }}>
-              <button type="button" className="ss-btn ss-btn-solid" onClick={reset}>Analyze another image</button>
+              <button type="button" className="ss-btn ss-btn-solid" onClick={analyzeAnother}>Analyze another image</button>
             </div>
           </div>
         )}

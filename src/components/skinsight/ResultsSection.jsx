@@ -103,7 +103,7 @@ export default function ResultsSection() {
           <h3 style={{ fontSize: 26 }}>Our model vs. the baseline</h3>
           <p className="ss-body" style={{ fontSize: 15 }}>
             Tested on {TEST_IMAGES} smartphone photos from PAD-UFES-20 that the model never saw during training. The
-            baseline always guesses the most common type (basal cell carcinoma), which gets {pct(BASELINE.accuracy)}
+            baseline always guesses the most common type (basal cell carcinoma), which gets {pct(BASELINE.accuracy)}{" "}
             plain accuracy without learning anything. That’s why we judge the model by balanced accuracy and macro F1.
           </p>
           <span className="ss-tag" style={{ alignSelf: "flex-start" }}>Model: {MODEL_VERSION}</span>

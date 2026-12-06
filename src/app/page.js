@@ -40,7 +40,7 @@ const DOCTOR_QUESTIONS = [
 
 const TECH = [
   { title: "Transfer learning, twice", text: "EfficientNet-B0 pretrained on ImageNet, trained on HAM10000 dermatoscope images, then fine-tuned on PAD-UFES-20 smartphone photos." },
-  { title: "No data leakage", text: "Grouped train, validation and test splits, so related images of the same lesion never end up on both sides. The test set is used once, for the final report." },
+  { title: "No data leakage", text: "Grouped train, validation and test splits, so photos of the same patient never end up on both sides. The test set is used once, for the final report." },
   { title: "Compared to a baseline", text: "Every result is compared with a majority-class baseline, and we report balanced accuracy and macro F1 because the classes are imbalanced." },
   { title: "Full-stack serving", text: "A Next.js frontend, a FastAPI service that checks each image, and PyTorch running the model on CPU." },
 ];
@@ -140,7 +140,7 @@ export default function HomePage() {
           <div className="ss-intro">
             <div className="ss-eyebrow">Lesion guide</div>
             <h2 className="ss-h2">The 5 types SkinSight knows</h2>
-            <p className="ss-body">Educational information, not medical advice. Example photos: [image source].</p>
+            <p className="ss-body">Educational information, not medical advice. Example photos: PAD-UFES-20 (Pacheco et al., 2020).</p>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 16 }}>
             {LESIONS.map((lesion) => (
