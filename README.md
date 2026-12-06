@@ -16,7 +16,7 @@ The deployed model is **`padufes20-from-ham10000-v1`**: an EfficientNet-B0 pretr
 | `akiec` | Actinic keratosis / intraepidermal carcinoma |
 | `bkl` | Benign keratosis-like lesion |
 
-Splits are grouped so related images of the same lesion never appear in both training and test, the checkpoint is selected on the validation set, and the test set is used once for the final report.
+Splits are grouped by patient, so photos of the same patient never appear in both training and test, the checkpoint is selected on the validation set, and the test set is used once for the final report.
 
 ## Results
 
@@ -32,6 +32,11 @@ Plain accuracy is misleading here: the baseline reaches 40.1% without learning a
 Recall by class: melanoma 30.0% (10 test images), nevus 71.4% (49), basal cell carcinoma 75.7% (169), actinic keratosis / intraepidermal carcinoma 80.1% (146), benign keratosis-like 74.5% (47). The most common error is confusing basal cell carcinoma with actinic keratosis. The confusion matrix is shown on the website's Model Performance section.
 
 **Main weakness:** the model found only 3 of the 10 melanomas in the test set. Ten images is too few to measure melanoma performance reliably, and it is the main reason SkinSight never presents a result as reassurance.
+
+### Safeguards
+
+- **Uncertainty cutoff (0.85):** if the top score is below 0.85, the app shows "No reliable classification" instead of a result. The cutoff was chosen on all 422 validation photos as the lowest cutoff at which the model is right on at least 85% of the photos it answers; the test set was not used to choose it. Reported once on the test set: the app answers 54.4% of photos and is right on 87.3% of those (balanced accuracy 79.4%), and 3 of 10 test melanomas were answered with a wrong type. Details: [docs/uncertainty-cutoff.md](docs/uncertainty-cutoff.md).
+- **Skin check:** before uploading, the browser checks that enough of the image is skin-colored, so unrelated photos aren't scored as a lesion. It is a simple color rule, so users can choose to continue if it wrongly rejects a real skin photo.
 
 ### Other models we trained
 
@@ -98,9 +103,8 @@ See the [demo runbook](docs/demo.md), [API contract](docs/api.md), and [model ca
 - It only knows five lesion types; any other condition is still scored as one of them.
 - Melanoma recall on the test set was 30% (3 of 10), measured on very few images.
 - Its smartphone training data comes from one program in Brazil, so it may work less well on other cameras, lighting, or skin tones.
+- The model's confidence is not well calibrated: below about 70% confidence, its answers are right only about three times in four on validation. The uncertainty cutoff reduces unreliable answers but cannot catch every unusual image.
 
 ## Dataset citations
 
-Tschandl P, Rosendahl C, Kittler H. The HAM10000 dataset, a large collection of multi-source dermatoscopic images of common pigmented skin lesions. *Sci Data* 5, 180161 (2018). [doi:10.1038/sdata.2018.161](https://doi.org/10.1038/sdata.2018.161). Data: Harvard Dataverse, [doi:10.7910/DVN/DBW86T](https://doi.org/10.7910/DVN/DBW86T), CC BY-NC 4.0.
-
-Pacheco AGC, Lima GR, Salomão AS, et al. PAD-UFES-20: A skin lesion dataset composed of patient data and clinical images collected from smartphones. *Data Brief* 32, 106221 (2020). [doi:10.1016/j.dib.2020.106221](https://doi.org/10.1016/j.dib.2020.106221)
+Tschandl P, Rosendahl C, Kittler H. The HAM10000 dataset, a large collection of multi-source dermatoscopic images of common pigmented skin lesions. *Sci Data* 5, 180161 (2018). [doi:10.1038/sdata.2018.161](https://doi.org/10.1038/sdata.2018.161). Data: Harvard Dataverse,
