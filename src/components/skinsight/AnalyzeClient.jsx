@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChartIcon, ImageIcon, UploadIcon } from "./Icons";
 import { LESION_BY_CODE, NAMES } from "./lesions";
 import { classifyImage, getSamples, UNCERTAINTY_THRESHOLD, UPLOADS_ENABLED } from "../../lib/classify";
+import { SKIN_MIN_FRACTION, skinFraction } from "../../lib/skinCheck";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 10 * 1024 * 1024; // 10 MB, same limit as the backend
@@ -14,7 +15,7 @@ export default function AnalyzeClient() {
   const [samples, setSamples] = useState([]);
   const [samplesStatus, setSamplesStatus] = useState("loading"); // loading | ready | error
   const [acknowledged, setAcknowledged] = useState(false);
-  const [phase, setPhase] = useState("idle"); // idle | loading | done | error
+  const [phase, setPhase] = useState("idle"); // idle | checking | notskin | loading | done | error
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
@@ -91,8 +92,18 @@ export default function AnalyzeClient() {
     setAcknowledged(false);
   }
 
-  async function run() {
-    if (!selected || !acknowledged || phase === "loading") return;
+  async function run(skipSkinCheck = false) {
+    if (!selected || !acknowledged || phase === "loading" || phase === "checking") return;
+    // Uploads get a quick "is this skin?" check first. Research samples are already known to be skin photos.
+    if (selected.kind === "file" && !skipSkinCheck) {
+      setPhase("checking");
+      setError("");
+      const fraction = await skinFraction(selected.file);
+      if (fraction !== null && fraction < SKIN_MIN_FRACTION) {
+        setPhase("notskin");
+        return;
+      }
+    }
     const input = selected.kind === "file" ? { kind: "file", file: selected.file } : { kind: "sample", id: selected.id };
     setPhase("loading");
     setError("");
@@ -110,7 +121,7 @@ export default function AnalyzeClient() {
   const confident = !!top && top.score >= UNCERTAINTY_THRESHOLD;
   const topInfo = top ? LESION_BY_CODE[top.category] : null;
   const topName = top ? NAMES[top.category] || top.category : "";
-  const ready = !!selected && acknowledged && phase !== "loading";
+  const ready = !!selected && acknowledged && phase !== "loading" && phase !== "checking";
 
   return (
     <div className="ss-container ss-row" style={{ paddingBottom: 80, alignItems: "flex-start" }}>
@@ -222,8 +233,8 @@ export default function AnalyzeClient() {
           </span>
         </label>
 
-        <button type="button" className="ss-btn ss-btn-primary" disabled={!ready} onClick={run} style={{ width: "100%" }}>
-          {phase === "loading" ? "Analyzing…" : "Run Classification"}
+        <button type="button" className="ss-btn ss-btn-primary" disabled={!ready} onClick={() => run()} style={{ width: "100%" }}>
+          {phase === "loading" || phase === "checking" ? "Analyzing…" : "Run Classification"}
         </button>
       </section>
 
@@ -247,7 +258,26 @@ export default function AnalyzeClient() {
           </div>
         )}
 
-        {phase === "loading" && (
+        {phase === "notskin" && (
+          <div className="ss-empty" style={{ alignItems: "stretch", textAlign: "left", gap: 14 }}>
+            <span className="ss-logo-text" style={{ fontSize: 24 }}>This doesn’t look like a photo of skin</span>
+            <span className="ss-body" style={{ fontSize: 15 }}>
+              SkinSight only knows five types of skin lesions, so it would still pick one of them for any picture, even
+              one with no skin in it. To avoid a misleading result, we didn’t analyze this image. Try a close, well-lit
+              photo of the spot.
+            </span>
+            <span className="ss-small">
+              Our check looks at colors, so unusual lighting can fool it. If this really is a photo of skin, you can
+              analyze it anyway.
+            </span>
+            <div className="ss-row" style={{ gap: 10 }}>
+              <button type="button" className="ss-btn ss-btn-solid" onClick={removeImage}>Choose another photo</button>
+              <button type="button" className="ss-btn ss-btn-outline" onClick={() => run(true)}>It’s skin, analyze anyway</button>
+            </div>
+          </div>
+        )}
+
+        {(phase === "loading" || phase === "checking") && (
           <div className="ss-empty" style={{ border: 0 }}>
             <div className="ss-spinner" aria-hidden="true" />
             <span style={{ fontSize: 17, fontWeight: 600 }}>Analyzing your image…</span>

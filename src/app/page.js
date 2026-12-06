@@ -50,7 +50,7 @@ const LIMITATIONS = [
   "It only knows 5 lesion types. Any other skin condition will still be scored as one of these five.",
   "It caught only 3 of the 10 melanomas in our test set, and 10 is too few to measure reliably. Never treat a low melanoma score as reassurance.",
   "Its phone-photo training data comes from one program in Brazil, so it may work less well on other cameras, lighting or skin tones.",
-  "When its scores are uncertain, it says it cannot give a reliable classification, but that can’t catch every unusual image.",
+  "It checks that uploads look like skin and says when its scores are uncertain, but these checks can’t catch every unusual image.",
 ];
 
 const maxSupport = Math.max(...Object.values(SUPPORT));
