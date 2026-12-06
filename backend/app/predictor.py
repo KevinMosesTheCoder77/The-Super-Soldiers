@@ -1,7 +1,7 @@
 import hashlib
 import json
 
-from .schemas import CLASSES, Prediction, Score
+from .schemas import CLASS_ALIASES, CLASSES, Prediction, Score
 
 
 class MockPredictor:
@@ -33,8 +33,14 @@ class ModelPredictor:
             digest = hashlib.sha256((directory / name).read_bytes()).hexdigest()
             if digest != manifest["sha256"][name]:
                 raise ValueError(f"Model artifact checksum failed for {name}")
-        self.classes = json.loads((directory / "classes.json").read_text())
-        if len(self.classes) != len(CLASSES) or set(self.classes) != set(CLASSES):
+        raw_classes = json.loads((directory / "classes.json").read_text())
+        # Map long names to short codes. A model may cover a subset of the 7 classes.
+        self.classes = [CLASS_ALIASES.get(name, name) for name in raw_classes]
+        if (
+            len(self.classes) < 2
+            or len(set(self.classes)) != len(self.classes)
+            or not set(self.classes) <= set(CLASSES)
+        ):
             raise ValueError("Invalid class mapping")
         self.transform = image_transform(json.loads((directory / "preprocessing.json").read_text()))
         self.model = make_model(len(self.classes))
