@@ -1,0 +1,30 @@
+{
+  "ready": true,
+  "modelVersion": "padufes20-from-ham10000-v1",
+  "trueLabel": "Melanoma",
+  "credit": "PAD-UFES-20 test image PAT_995_1867_165",
+  "original": "/examples/hero-original.jpg",
+  "heatmap": "/examples/hero-heatmap.jpg",
+  "scores": [
+    {
+      "category": "mel",
+      "score": 0.9924
+    },
+    {
+      "category": "nv",
+      "score": 0.0067
+    },
+    {
+      "category": "bkl",
+      "score": 0.0009
+    },
+    {
+      "category": "bcc",
+      "score": 0.0
+    },
+    {
+      "category": "akiec",
+      "score": 0.0
+    }
+  ]
+}
