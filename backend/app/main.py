@@ -166,7 +166,8 @@ def create_app():
                 image = form.get("image")
                 if len(form) != 1 or not isinstance(image, UploadFile):
                     raise InputError(400, "invalid_request", "Send one file in the image field.")
-                if image.content_type not in MEDIA_TYPES:
+                media_type = (image.content_type or "").split(";", 1)[0].strip().lower()
+                if media_type not in MEDIA_TYPES:
                     raise InputError(415, "unsupported_format", "Choose a JPEG, PNG, or WebP image.")
                 data = await image.read(MAX_BYTES + 1)
             predictor = require_predictor()

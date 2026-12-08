@@ -7,7 +7,7 @@ The browser calls FastAPI directly. Set `NEXT_PUBLIC_API_BASE_URL` for the front
 | GET /api/v1/health | Returns mode and model version. Returns 503 when real inference is unavailable. |
 | GET /api/v1/samples | Returns a samples array with id, name, thumbnail_url, attribution, and dataset_label. Thumbnail URLs may be relative to the API origin. |
 | POST /api/v1/predict/sample | Accepts JSON with `sample_id`. The server resolves it from the approved manifest. |
-| POST /api/v1/predict | Accepts exactly one multipart file field named `image`. JPEG, PNG, and WebP up to 10 MiB and 25 million decoded pixels. Disabled by default. |
+| POST /api/v1/predict | Accepts exactly one multipart file field named `image`. JPEG, PNG, and WebP up to 10 MiB and 25 million decoded pixels. Browser filename extensions are matched case-insensitively; the API validates the image contents. Disabled by default. |
 
 ## Predictions
 

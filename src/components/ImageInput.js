@@ -1,8 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-
-const types = ["image/jpeg", "image/png", "image/webp"];
+import { ACCEPTED_IMAGE_FILE_TYPES, normalizeImageFile } from "../lib/imageTypes.mjs";
 
 export default function ImageInput({ onSelect, onError }) {
   const [dragging, setDragging] = useState(false);
@@ -11,9 +10,10 @@ export default function ImageInput({ onSelect, onError }) {
   async function select(file) {
     const attempt = ++pending.current;
     if (!file) return;
-    if (!types.includes(file.type)) return onError("Choose a JPEG, PNG, or WebP image.");
-    if (!file.size || file.size > 10 * 1024 * 1024) return onError("Choose a nonempty file up to 10 MiB.");
-    const url = URL.createObjectURL(file);
+    const normalizedFile = normalizeImageFile(file);
+    if (!normalizedFile) return onError("Choose a JPEG, PNG, or WebP image.");
+    if (!normalizedFile.size || normalizedFile.size > 10 * 1024 * 1024) return onError("Choose a nonempty file up to 10 MiB.");
+    const url = URL.createObjectURL(normalizedFile);
     try {
       const image = new Image();
       image.src = url;
@@ -22,7 +22,7 @@ export default function ImageInput({ onSelect, onError }) {
       if (image.naturalWidth * image.naturalHeight > 25_000_000) {
         onError("Choose an image with at most 25 million pixels.");
       } else {
-        onSelect(file);
+        onSelect(normalizedFile);
       }
     } catch {
       if (attempt === pending.current) onError("This image could not be opened.");
@@ -51,7 +51,7 @@ export default function ImageInput({ onSelect, onError }) {
       <p id="file-limits" className="mb-5 mt-2 text-sm text-slate-600">JPEG, PNG, or WebP · Up to 10 MiB</p>
       <label className="inline-flex cursor-pointer rounded-full bg-purple-700 px-6 py-3 font-semibold text-white hover:bg-purple-800 focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-purple-700">
         Choose image
-        <input className="sr-only" type="file" accept={types.join(",")} aria-describedby="file-limits" onChange={(event) => {
+        <input className="sr-only" type="file" accept={ACCEPTED_IMAGE_FILE_TYPES.join(",")} aria-describedby="file-limits" onChange={(event) => {
           select(event.target.files[0]);
           event.target.value = "";
         }} />

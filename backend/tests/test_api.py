@@ -15,6 +15,12 @@ def image_bytes():
     return buffer.getvalue()
 
 
+def jpeg_bytes():
+    buffer = io.BytesIO()
+    Image.new("RGB", (16, 16), "white").save(buffer, format="JPEG")
+    return buffer.getvalue()
+
+
 def test_mock_and_invalid_uploads(monkeypatch):
     monkeypatch.setenv("SKINSIGHT_MODE", "mock")
     monkeypatch.setenv("SKINSIGHT_ALLOW_UPLOADS", "true")
@@ -24,6 +30,11 @@ def test_mock_and_invalid_uploads(monkeypatch):
         assert response.json()["mode"] == "mock"
         assert len(response.json()["scores"]) == 7
         assert response.json()["model_version"] is None
+        response = client.post(
+            "/api/v1/predict",
+            files={"image": ("demo.JPEG", jpeg_bytes(), "IMAGE/JPEG")},
+        )
+        assert response.status_code == 200
         cases = [
             (("bad.png", b"bad", "image/png"), 422),
             (("bad.txt", b"bad", "text/plain"), 415),

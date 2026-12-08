@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { ChartIcon, ImageIcon, UploadIcon } from "./Icons";
 import { LESION_BY_CODE, NAMES } from "./lesions";
 import { classifyImage, getSamples, UNCERTAINTY_THRESHOLD, UPLOADS_ENABLED } from "../../lib/classify";
+import { ACCEPTED_IMAGE_FILE_TYPES, normalizeImageFile } from "../../lib/imageTypes.mjs";
 import { SKIN_MIN_FRACTION, skinFraction } from "../../lib/skinCheck";
 
-const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const ACCEPTED_TYPES = ACCEPTED_IMAGE_FILE_TYPES;
 const MAX_BYTES = 10 * 1024 * 1024; // 10 MB, same limit as the backend
 
 export default function AnalyzeClient() {
@@ -51,16 +52,17 @@ export default function AnalyzeClient() {
 
   function loadFile(file) {
     if (!file) return;
-    if (!ACCEPTED_TYPES.includes(file.type)) {
+    const normalizedFile = normalizeImageFile(file);
+    if (!normalizedFile) {
       setError("Please choose a JPEG, PNG or WebP image.");
       return;
     }
-    if (file.size > MAX_BYTES) {
+    if (normalizedFile.size > MAX_BYTES) {
       setError("That file is larger than 10 MB. Please choose a smaller image.");
       return;
     }
     setError("");
-    setSelected({ kind: "file", file, previewUrl: URL.createObjectURL(file), name: file.name });
+    setSelected({ kind: "file", file: normalizedFile, previewUrl: URL.createObjectURL(normalizedFile), name: normalizedFile.name });
     clearResults();
   }
 
