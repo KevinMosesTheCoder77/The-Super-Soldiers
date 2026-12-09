@@ -20,12 +20,17 @@ def test_offline_and_api_use_same_transform_and_class_order(tmp_path, monkeypatc
     torch.manual_seed(42)
     model = make_model(len(CLASSES)).eval()
     torch.save(model.state_dict(), tmp_path / "weights.pt")
-    (tmp_path / "classes.json").write_text(json.dumps(CLASSES))
-    (tmp_path / "preprocessing.json").write_text(json.dumps(CONFIG))
-    hashes = {
-        name: hashlib.sha256((tmp_path / name).read_bytes()).hexdigest()
-        for name in ("classes.json", "preprocessing.json", "weights.pt")
+    metadata = {
+        "classes.json": json.dumps(CLASSES, indent=2) + "\n",
+        "preprocessing.json": json.dumps(CONFIG, indent=2) + "\n",
     }
+    for name, value in metadata.items():
+        (tmp_path / name).write_bytes(value.replace("\n", "\r\n").encode())
+    hashes = {
+        name: hashlib.sha256(value.encode()).hexdigest()
+        for name, value in metadata.items()
+    }
+    hashes["weights.pt"] = hashlib.sha256((tmp_path / "weights.pt").read_bytes()).hexdigest()
     (tmp_path / "manifest.json").write_text(json.dumps({
         "version": "test-fixture", "architecture": "efficientnet_b0", "sha256": hashes,
     }))

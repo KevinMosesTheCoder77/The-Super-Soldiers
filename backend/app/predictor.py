@@ -30,7 +30,10 @@ class ModelPredictor:
         if manifest["architecture"] != "efficientnet_b0" or not self.version:
             raise ValueError("Invalid model manifest")
         for name in ("classes.json", "preprocessing.json", "weights.pt"):
-            digest = hashlib.sha256((directory / name).read_bytes()).hexdigest()
+            content = (directory / name).read_bytes()
+            if name.endswith(".json"):
+                content = content.replace(b"\r\n", b"\n")
+            digest = hashlib.sha256(content).hexdigest()
             if digest != manifest["sha256"][name]:
                 raise ValueError(f"Model artifact checksum failed for {name}")
         raw_classes = json.loads((directory / "classes.json").read_text())
